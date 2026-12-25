@@ -1,7 +1,6 @@
 package com.seonghu.carlauncher
 
 import android.app.ActivityOptions
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
@@ -13,15 +12,17 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.provider.Settings
 import android.view.KeyEvent
-import android.widget.Button
+import android.view.View
 import android.widget.CheckBox
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -30,9 +31,12 @@ import java.util.concurrent.Executors
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvClock: TextView
-    private lateinit var tvNetStatus: TextView
     private lateinit var tvNetBanner: TextView
-    private lateinit var btnLaunchNaviNow: Button
+    private lateinit var tvNaviBtn: TextView
+    private lateinit var tvNaviSub: TextView
+    private lateinit var ivYtIcon: ImageView
+    private lateinit var ivNaviIcon: ImageView
+    private lateinit var ivYtMusicIcon: ImageView
     private lateinit var cbAutoNavi: CheckBox
     private lateinit var cbAutoYt: CheckBox
 
@@ -57,9 +61,12 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         tvClock = findViewById(R.id.tvClock)
-        tvNetStatus = findViewById(R.id.tvNetStatus)
         tvNetBanner = findViewById(R.id.tvNetBanner)
-        btnLaunchNaviNow = findViewById(R.id.btnLaunchNaviNow)
+        tvNaviBtn = findViewById(R.id.tvNaviBtn)
+        tvNaviSub = findViewById(R.id.tvNaviSub)
+        ivYtIcon = findViewById(R.id.ivYtIcon)
+        ivNaviIcon = findViewById(R.id.ivNaviIcon)
+        ivYtMusicIcon = findViewById(R.id.ivYtMusicIcon)
         cbAutoNavi = findViewById(R.id.cbAutoNavi)
         cbAutoYt = findViewById(R.id.cbAutoYt)
 
@@ -73,62 +80,66 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putBoolean("auto_yt", checked).apply()
         }
 
-        findViewById<Button>(R.id.btnYouTube).setOnClickListener { launchYouTube(adjacent = false) }
-        findViewById<Button>(R.id.btnSplitBoth).setOnClickListener { launchBothSplit() }
+        findViewById<View>(R.id.btnYouTube).setOnClickListener { launchYouTube(adjacent = false) }
+        findViewById<View>(R.id.btnSplitBoth).setOnClickListener { launchBothSplit() }
 
-        findViewById<Button>(R.id.btnNaverMap).setOnClickListener {
-            prefs.edit().putString("default_navi", "navermap").apply()
+        findViewById<View>(R.id.btnNaverMap).setOnClickListener {
+            selectDefaultNavi("navermap")
             launchNaviByKey("navermap", waitIfOffline = false)
         }
-        findViewById<Button>(R.id.btnTmap).setOnClickListener {
-            prefs.edit().putString("default_navi", "tmap").apply()
+        findViewById<View>(R.id.btnTmap).setOnClickListener {
+            selectDefaultNavi("tmap")
             launchNaviByKey("tmap", waitIfOffline = false)
         }
-        findViewById<Button>(R.id.btnKakaoMap).setOnClickListener {
-            prefs.edit().putString("default_navi", "kakaomap").apply()
+        findViewById<View>(R.id.btnKakaoMap).setOnClickListener {
+            selectDefaultNavi("kakaomap")
             launchNaviByKey("kakaomap", waitIfOffline = false)
         }
-        btnLaunchNaviNow.setOnClickListener {
+        findViewById<View>(R.id.btnLaunchNaviNow).setOnClickListener {
             val key = prefs.getString("default_navi", "navermap") ?: "navermap"
             launchNaviByKey(key, waitIfOffline = !netReady)
         }
 
         val openYtMusic = {
             launchFirstInstalled(
-                listOf(
-                    "com.google.android.apps.youtube.music",
-                    "app.revanced.android.apps.youtube.music"
-                ),
+                listOf("app.revanced.android.apps.youtube.music", "com.google.android.apps.youtube.music"),
                 "유튜브 뮤직"
             )
         }
-        findViewById<Button>(R.id.btnYtMusic).setOnClickListener { openYtMusic() }
-        findViewById<Button>(R.id.btnPrev).setOnClickListener { sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
-        findViewById<Button>(R.id.btnPlayPause).setOnClickListener { sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }
-        findViewById<Button>(R.id.btnNext).setOnClickListener { sendMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT) }
+        findViewById<View>(R.id.btnYtMusic).setOnClickListener { openYtMusic() }
+        findViewById<View>(R.id.btnPrev).setOnClickListener { sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
+        findViewById<View>(R.id.btnPlayPause).setOnClickListener { sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }
+        findViewById<View>(R.id.btnNext).setOnClickListener { sendMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT) }
 
-        // Bottom Dock Controls
-        findViewById<Button>(R.id.dockBack).setOnClickListener { onBackPressedDispatcher.onBackPressed() }
-        findViewById<Button>(R.id.dockHome).setOnClickListener {
-            Toast.makeText(this, "홈 화면이야", Toast.LENGTH_SHORT).show()
-        }
-        findViewById<Button>(R.id.dockApps).setOnClickListener { showAllAppsDialog() }
-        findViewById<Button>(R.id.dockPlay).setOnClickListener { sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }
-        findViewById<Button>(R.id.dockNaver).setOnClickListener {
-            val key = prefs.getString("default_navi", "navermap") ?: "navermap"
-            launchNaviByKey(key, waitIfOffline = false)
-        }
-        findViewById<Button>(R.id.dockYouTube).setOnClickListener { launchYouTube(adjacent = false) }
-        findViewById<Button>(R.id.dockYtMusic).setOnClickListener { openYtMusic() }
-        findViewById<Button>(R.id.dockChrome).setOnClickListener {
-            launchFirstInstalled(listOf("com.android.chrome"), "크롬")
-        }
-        findViewById<Button>(R.id.dockSettings).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-
+        loadAppIcons()
         mainHandler.post(clockRunnable)
         startNetworkWatcher()
+    }
+
+    private fun selectDefaultNavi(key: String) {
+        prefs.edit().putString("default_navi", key).apply()
+        loadAppIcons()
+    }
+
+    private fun loadAppIcons() {
+        setIconFromPkgs(ivYtIcon, listOf("app.revanced.android.youtube", "com.google.android.youtube"))
+        val defKey = prefs.getString("default_navi", "navermap") ?: "navermap"
+        setIconFromPkgs(ivNaviIcon, naviPackages(defKey))
+        setIconFromPkgs(
+            ivYtMusicIcon,
+            listOf("app.revanced.android.apps.youtube.music", "com.google.android.apps.youtube.music")
+        )
+    }
+
+    private fun setIconFromPkgs(view: ImageView, pkgs: List<String>) {
+        for (p in pkgs) {
+            try {
+                val d = packageManager.getApplicationIcon(p)
+                view.setImageDrawable(d)
+                return
+            } catch (_: Exception) {
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -147,11 +158,11 @@ class MainActivity : AppCompatActivity() {
                     netReady = ok
                     val defKey = prefs.getString("default_navi", "navermap") ?: "navermap"
                     val defName = naviDisplayName(defKey)
+                    tvNaviBtn.text = "$defName 실행"
                     if (ok) {
-                        tvNetStatus.text = "🟢"
-                        tvNetBanner.text = "🟢 인터넷 연결됨"
+                        tvNetBanner.text = "● 인터넷 연결됨"
                         tvNetBanner.setTextColor(0xFF34D399.toInt())
-                        btnLaunchNaviNow.text = "🧭 $defName 실행 (연결됨)"
+                        tvNaviSub.text = "연결 확인됨 · 바로 실행 가능"
                         if (!autoLaunchedThisSession && cbAutoNavi.isChecked) {
                             autoLaunchedThisSession = true
                             if (cbAutoYt.isChecked) {
@@ -162,10 +173,9 @@ class MainActivity : AppCompatActivity() {
                         }
                     } else {
                         val elapsed = (SystemClock.elapsedRealtime() - startMs) / 1000
-                        tvNetStatus.text = "🟡"
-                        tvNetBanner.text = "🟡 인터넷 연결 대기 중... (${elapsed}s)"
+                        tvNetBanner.text = "● 인터넷 연결 대기 (${elapsed}s)"
                         tvNetBanner.setTextColor(0xFFFBBF24.toInt())
-                        btnLaunchNaviNow.text = "🧭 $defName 대기 중 (누르면 바로 실행)"
+                        tvNaviSub.text = "연결 대기 중 (누르면 바로 실행)"
                     }
                 }
                 Thread.sleep(if (ok) 4000L else 600L)
@@ -174,11 +184,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun isInternetReachable(): Boolean {
-        return try {
+        try {
             val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            val active = cm.activeNetwork ?: return false
-            val caps = cm.getNetworkCapabilities(active) ?: return false
-            if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return false
+            val active = cm.activeNetwork
+            val caps = if (active != null) cm.getNetworkCapabilities(active) else null
+            if (caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+                return true
+            }
+        } catch (_: Exception) {
+        }
+        try {
+            val conn = (URL("https://connectivitycheck.gstatic.com/generate_204").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 900
+                readTimeout = 900
+                useCaches = false
+                instanceFollowRedirects = false
+            }
+            val code = conn.responseCode
+            conn.disconnect()
+            if (code in 200..399) return true
+        } catch (_: Exception) {
+        }
+        return try {
             Socket().use { sock ->
                 sock.connect(InetSocketAddress("1.1.1.1", 53), 700)
                 true
@@ -264,24 +291,5 @@ class MainActivity : AppCompatActivity() {
         val now = SystemClock.uptimeMillis()
         am.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
         am.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
-    }
-
-    private fun showAllAppsDialog() {
-        val mainIntent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)
-        val apps = packageManager.queryIntentActivities(mainIntent, 0)
-            .filter { it.activityInfo.packageName != packageName }
-            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.KOREA) }
-        val names = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle("전체 앱")
-            .setItems(names) { _, which ->
-                val pkg = apps[which].activityInfo.packageName
-                packageManager.getLaunchIntentForPackage(pkg)?.let {
-                    it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(it)
-                }
-            }
-            .setNegativeButton("닫기", null)
-            .show()
     }
 }

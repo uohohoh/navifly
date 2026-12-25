@@ -2,399 +2,365 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0F14"
-    android:orientation="vertical"
-    android:paddingTop="10dp"
-    android:paddingHorizontal="10dp">
+    android:background="#090D12"
+    android:orientation="horizontal"
+    android:padding="14dp">
 
-    <!-- Main 2-Column Body (Left 60% YouTube · Right 40% Navi + YT Music) -->
+    <!-- LEFT: YouTube Card (60% width) -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="horizontal"
-        android:paddingBottom="8dp">
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="60"
+        android:background="@drawable/card_dark"
+        android:orientation="vertical"
+        android:padding="22dp">
 
-        <!-- LEFT: YouTube (60% width) -->
+        <!-- Header row: status + quick split -->
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="6dp"
-            android:layout_weight="60"
-            android:background="#121821"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="LEFT · YOUTUBE (16:9)"
-                android:textColor="#9CA3AF"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="유튜브"
-                android:textColor="#F9FAFB"
-                android:textSize="26sp"
-                android:textStyle="bold" />
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/tvNetBanner"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="🟡 인터넷 연결 확인 중..."
+                android:layout_weight="1"
+                android:text="● 인터넷 연결 확인 중..."
                 android:textColor="#FBBF24"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/btnYouTube"
-                android:layout_width="match_parent"
-                android:layout_height="62dp"
-                android:layout_marginTop="16dp"
-                android:backgroundTint="#DC2626"
-                android:text="▶ 유튜브 열기"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/btnSplitBoth"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="#1D4ED8"
-                android:text="좌 유튜브 + 우 네비 동시실행"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <CheckBox
-                android:id="@+id/cbAutoYt"
+            <TextView
+                android:id="@+id/tvClock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:buttonTint="#F59E0B"
-                android:text="부팅 시 유튜브도 같이 실행"
-                android:textColor="#D1D5DB"
-                android:textSize="13sp" />
+                android:text="00:00"
+                android:textColor="#9CA3AF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- RIGHT: Top Navi + Bottom YT Music Widget (40% width) -->
+        <!-- Center YouTube Hero -->
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="6dp"
-            android:layout_weight="40"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
             android:orientation="vertical">
 
-            <!-- TOP-RIGHT: Navi (58%) -->
+            <ImageView
+                android:id="@+id/ivYtIcon"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:contentDescription="YouTube" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="YouTube"
+                android:textColor="#F9FAFB"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="좌측 16:9 분할 · ReVanced / 공식 앱"
+                android:textColor="#6B7280"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Action Pills -->
+        <LinearLayout
+            android:id="@+id/btnYouTube"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:background="@drawable/pill_yt"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="▶  유튜브 열기"
+                android:textColor="#FCA5A5"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnSplitBoth"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/pill_accent"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="좌 유튜브 + 우 네비 동시 분할"
+                android:textColor="#93C5FD"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/cbAutoYt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:buttonTint="#6B7280"
+            android:text="부팅 시 유튜브도 함께 실행"
+            android:textColor="#9CA3AF"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- RIGHT: Top Navi + Bottom YT Music (40% width) -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="8dp"
+        android:layout_weight="40"
+        android:orientation="vertical">
+
+        <!-- TOP-RIGHT: Navi Card (58%) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginBottom="8dp"
+            android:layout_weight="58"
+            android:background="@drawable/card_dark"
+            android:orientation="vertical"
+            android:padding="18dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_marginBottom="6dp"
-                android:layout_weight="58"
-                android:background="#121821"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <ImageView
+                    android:id="@+id/ivNaviIcon"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:contentDescription="Navi" />
+
+                <TextView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="네비 (인터넷 확인 후 실행)"
-                        android:textColor="#F3F4F6"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <CheckBox
-                        android:id="@+id/cbAutoNavi"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:buttonTint="#10B981"
-                        android:text="자동"
-                        android:textColor="#D1D5DB"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btnNaverMap"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="#047857"
-                        android:text="네이버"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btnTmap"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="#1E3A8A"
-                        android:text="티맵"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btnKakaoMap"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="#374151"
-                        android:text="카카오"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <Button
-                    android:id="@+id/btnLaunchNaviNow"
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    android:backgroundTint="#059669"
-                    android:text="🧭 기본 네비 실행 (대기 중)"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
+                    android:text="내비게이션"
+                    android:textColor="#F3F4F6"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <CheckBox
+                    android:id="@+id/cbAutoNavi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="#10B981"
+                    android:text="자동"
+                    android:textColor="#9CA3AF"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Navi Selector Pills -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnNaverMap"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/pill_dark"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="네이버"
+                    android:textColor="#E5E7EB"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnTmap"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/pill_dark"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="티맵"
+                    android:textColor="#E5E7EB"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnKakaoMap"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/pill_dark"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="카카오"
+                    android:textColor="#E5E7EB"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- BOTTOM-RIGHT: YouTube Music Widget (42%) -->
+            <LinearLayout
+                android:id="@+id/btnLaunchNaviNow"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="12dp"
+                android:layout_weight="1"
+                android:background="@drawable/pill_navi"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="10dp">
+
+                <TextView
+                    android:id="@+id/tvNaviBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="네이버지도 실행"
+                    android:textColor="#6EE7B7"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvNaviSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="인터넷 연결 대기 중"
+                    android:textColor="#9CA3AF"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- BOTTOM-RIGHT: YouTube Music Card (42%) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="42"
+            android:background="@drawable/card_dark"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ivYtMusicIcon"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:contentDescription="YT Music" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="YouTube Music"
+                    android:textColor="#F3F4F6"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnYtMusic"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:background="@drawable/pill_dark"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:text="열기"
+                    android:textColor="#E5E7EB"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Crisp monochrome media controls (NO emoji boxes) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="6dp"
-                android:layout_weight="42"
-                android:background="#121821"
-                android:gravity="center_vertical"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:layout_marginTop="12dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="🎵 유튜브 뮤직"
-                        android:textColor="#F3F4F6"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btnYtMusic"
-                        android:layout_width="wrap_content"
-                        android:layout_height="34dp"
-                        android:backgroundTint="#B91C1C"
-                        android:paddingHorizontal="12dp"
-                        android:text="열기"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_marginTop="8dp"
+                <TextView
+                    android:id="@+id/btnPrev"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
-                    android:orientation="horizontal">
+                    android:background="@drawable/pill_dark"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="|◀"
+                    android:textColor="#E5E7EB"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
-                    <Button
-                        android:id="@+id/btnPrev"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="#1F2937"
-                        android:text="⏮"
-                        android:textColor="#F3F4F6"
-                        android:textSize="16sp" />
+                <TextView
+                    android:id="@+id/btnPlayPause"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1.3"
+                    android:background="@drawable/pill_dark"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="▶  ❚❚"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
-                    <Button
-                        android:id="@+id/btnPlayPause"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1.3"
-                        android:backgroundTint="#374151"
-                        android:text="⏯"
-                        android:textColor="#FFFFFF"
-                        android:textSize="16sp" />
-
-                    <Button
-                        android:id="@+id/btnNext"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:backgroundTint="#1F2937"
-                        android:text="⏭"
-                        android:textColor="#F3F4F6"
-                        android:textSize="16sp" />
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/btnNext"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/pill_dark"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="▶|"
+                    android:textColor="#E5E7EB"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
-
-    <!-- BOTTOM DOCK / STATUS BAR (matching user's DUDU photo) -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:background="#0F151E"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
-
-        <Button
-            android:id="@+id/dockBack"
-            android:layout_width="42dp"
-            android:layout_height="40dp"
-            android:backgroundTint="#192230"
-            android:padding="0dp"
-            android:text="‹"
-            android:textColor="#E5E7EB"
-            android:textSize="20sp" />
-
-        <Button
-            android:id="@+id/dockHome"
-            android:layout_width="42dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:backgroundTint="#192230"
-            android:padding="0dp"
-            android:text="○"
-            android:textColor="#E5E7EB"
-            android:textSize="16sp" />
-
-        <Button
-            android:id="@+id/dockApps"
-            android:layout_width="42dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:backgroundTint="#192230"
-            android:padding="0dp"
-            android:text="⊞"
-            android:textColor="#E5E7EB"
-            android:textSize="16sp" />
-
-        <Button
-            android:id="@+id/dockPlay"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginStart="8dp"
-            android:backgroundTint="#1F2937"
-            android:paddingHorizontal="10dp"
-            android:text="🎵 ⏯"
-            android:textColor="#E5E7EB"
-            android:textSize="13sp" />
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
-
-        <Button
-            android:id="@+id/dockNaver"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:backgroundTint="#065F46"
-            android:paddingHorizontal="10dp"
-            android:text="지도"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/dockYouTube"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:backgroundTint="#B91C1C"
-            android:paddingHorizontal="10dp"
-            android:text="YT"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/dockYtMusic"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:backgroundTint="#991B1B"
-            android:paddingHorizontal="10dp"
-            android:text="뮤직"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/dockChrome"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:backgroundTint="#1F2937"
-            android:paddingHorizontal="10dp"
-            android:text="크롬"
-            android:textColor="#E5E7EB"
-            android:textSize="12sp" />
-
-        <Button
-            android:id="@+id/dockSettings"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:backgroundTint="#1F2937"
-            android:paddingHorizontal="10dp"
-            android:text="설정"
-            android:textColor="#E5E7EB"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/tvNetStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:text="🟡"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/tvClock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:text="00:00"
-            android:textColor="#F9FAFB"
-            android:textSize="18sp"
-            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>
