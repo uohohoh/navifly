@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.KeyEvent
 import android.widget.Button
 import android.widget.CheckBox
@@ -30,6 +31,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var tvClock: TextView
     private lateinit var tvNetStatus: TextView
+    private lateinit var tvNetBanner: TextView
     private lateinit var btnLaunchNaviNow: Button
     private lateinit var cbAutoNavi: CheckBox
     private lateinit var cbAutoYt: CheckBox
@@ -56,6 +58,7 @@ class MainActivity : AppCompatActivity() {
 
         tvClock = findViewById(R.id.tvClock)
         tvNetStatus = findViewById(R.id.tvNetStatus)
+        tvNetBanner = findViewById(R.id.tvNetBanner)
         btnLaunchNaviNow = findViewById(R.id.btnLaunchNaviNow)
         cbAutoNavi = findViewById(R.id.cbAutoNavi)
         cbAutoYt = findViewById(R.id.cbAutoYt)
@@ -70,16 +73,13 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putBoolean("auto_yt", checked).apply()
         }
 
-        findViewById<Button>(R.id.btnYouTube).setOnClickListener {
-            launchYouTube(adjacent = false)
-        }
-        findViewById<Button>(R.id.btnSplitBoth).setOnClickListener {
-            launchBothSplit()
-        }
-        findViewById<Button>(R.id.btnApps).setOnClickListener {
-            showAllAppsDialog()
-        }
+        findViewById<Button>(R.id.btnYouTube).setOnClickListener { launchYouTube(adjacent = false) }
+        findViewById<Button>(R.id.btnSplitBoth).setOnClickListener { launchBothSplit() }
 
+        findViewById<Button>(R.id.btnNaverMap).setOnClickListener {
+            prefs.edit().putString("default_navi", "navermap").apply()
+            launchNaviByKey("navermap", waitIfOffline = false)
+        }
         findViewById<Button>(R.id.btnTmap).setOnClickListener {
             prefs.edit().putString("default_navi", "tmap").apply()
             launchNaviByKey("tmap", waitIfOffline = false)
@@ -88,16 +88,12 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putString("default_navi", "kakaomap").apply()
             launchNaviByKey("kakaomap", waitIfOffline = false)
         }
-        findViewById<Button>(R.id.btnKakaoNavi).setOnClickListener {
-            prefs.edit().putString("default_navi", "kakaonavi").apply()
-            launchNaviByKey("kakaonavi", waitIfOffline = false)
-        }
         btnLaunchNaviNow.setOnClickListener {
-            val key = prefs.getString("default_navi", "tmap") ?: "tmap"
+            val key = prefs.getString("default_navi", "navermap") ?: "navermap"
             launchNaviByKey(key, waitIfOffline = !netReady)
         }
 
-        findViewById<Button>(R.id.btnYtMusic).setOnClickListener {
+        val openYtMusic = {
             launchFirstInstalled(
                 listOf(
                     "com.google.android.apps.youtube.music",
@@ -106,14 +102,29 @@ class MainActivity : AppCompatActivity() {
                 "유튜브 뮤직"
             )
         }
-        findViewById<Button>(R.id.btnPrev).setOnClickListener {
-            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+        findViewById<Button>(R.id.btnYtMusic).setOnClickListener { openYtMusic() }
+        findViewById<Button>(R.id.btnPrev).setOnClickListener { sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
+        findViewById<Button>(R.id.btnPlayPause).setOnClickListener { sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }
+        findViewById<Button>(R.id.btnNext).setOnClickListener { sendMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT) }
+
+        // Bottom Dock Controls
+        findViewById<Button>(R.id.dockBack).setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        findViewById<Button>(R.id.dockHome).setOnClickListener {
+            Toast.makeText(this, "홈 화면이야", Toast.LENGTH_SHORT).show()
         }
-        findViewById<Button>(R.id.btnPlayPause).setOnClickListener {
-            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+        findViewById<Button>(R.id.dockApps).setOnClickListener { showAllAppsDialog() }
+        findViewById<Button>(R.id.dockPlay).setOnClickListener { sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }
+        findViewById<Button>(R.id.dockNaver).setOnClickListener {
+            val key = prefs.getString("default_navi", "navermap") ?: "navermap"
+            launchNaviByKey(key, waitIfOffline = false)
         }
-        findViewById<Button>(R.id.btnNext).setOnClickListener {
-            sendMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT)
+        findViewById<Button>(R.id.dockYouTube).setOnClickListener { launchYouTube(adjacent = false) }
+        findViewById<Button>(R.id.dockYtMusic).setOnClickListener { openYtMusic() }
+        findViewById<Button>(R.id.dockChrome).setOnClickListener {
+            launchFirstInstalled(listOf("com.android.chrome"), "크롬")
+        }
+        findViewById<Button>(R.id.dockSettings).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
 
         mainHandler.post(clockRunnable)
@@ -134,11 +145,12 @@ class MainActivity : AppCompatActivity() {
                 val ok = isInternetReachable()
                 mainHandler.post {
                     netReady = ok
-                    val defKey = prefs.getString("default_navi", "tmap") ?: "tmap"
+                    val defKey = prefs.getString("default_navi", "navermap") ?: "navermap"
                     val defName = naviDisplayName(defKey)
                     if (ok) {
-                        tvNetStatus.text = "🟢 인터넷 연결됨"
-                        tvNetStatus.setTextColor(0xFF34D399.toInt())
+                        tvNetStatus.text = "🟢"
+                        tvNetBanner.text = "🟢 인터넷 연결됨"
+                        tvNetBanner.setTextColor(0xFF34D399.toInt())
                         btnLaunchNaviNow.text = "🧭 $defName 실행 (연결됨)"
                         if (!autoLaunchedThisSession && cbAutoNavi.isChecked) {
                             autoLaunchedThisSession = true
@@ -150,8 +162,9 @@ class MainActivity : AppCompatActivity() {
                         }
                     } else {
                         val elapsed = (SystemClock.elapsedRealtime() - startMs) / 1000
-                        tvNetStatus.text = "🟡 인터넷 연결 대기 중... (${elapsed}s)"
-                        tvNetStatus.setTextColor(0xFFFBBF24.toInt())
+                        tvNetStatus.text = "🟡"
+                        tvNetBanner.text = "🟡 인터넷 연결 대기 중... (${elapsed}s)"
+                        tvNetBanner.setTextColor(0xFFFBBF24.toInt())
                         btnLaunchNaviNow.text = "🧭 $defName 대기 중 (누르면 바로 실행)"
                     }
                 }
@@ -176,15 +189,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun naviDisplayName(key: String): String = when (key) {
+        "tmap" -> "티맵"
         "kakaomap" -> "카카오맵"
-        "kakaonavi" -> "카카오내비"
-        else -> "티맵"
+        else -> "네이버지도"
     }
 
     private fun naviPackages(key: String): List<String> = when (key) {
+        "tmap" -> listOf("com.skt.tmap.ku", "com.skt.tmap.ku.tmap")
         "kakaomap" -> listOf("net.daum.android.map")
-        "kakaonavi" -> listOf("com.locnall.KimGiSa")
-        else -> listOf("com.skt.tmap.ku", "com.skt.tmap.ku.tmap")
+        else -> listOf("com.nhn.android.nmap")
     }
 
     private fun launchNaviByKey(key: String, waitIfOffline: Boolean) {
@@ -211,7 +224,7 @@ class MainActivity : AppCompatActivity() {
         val opts = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
                 val dm = resources.displayMetrics
-                val w = dm.widthPixels / 2
+                val w = (dm.widthPixels * 60) / 100
                 val h = (w * 9) / 16
                 val top = ((dm.heightPixels - h) / 2).coerceAtLeast(0)
                 ActivityOptions.makeBasic().setLaunchBounds(Rect(0, top, w, top + h)).toBundle()
@@ -223,7 +236,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun launchBothSplit() {
-        val defKey = prefs.getString("default_navi", "tmap") ?: "tmap"
+        val defKey = prefs.getString("default_navi", "navermap") ?: "navermap"
         launchFirstInstalled(naviPackages(defKey), naviDisplayName(defKey))
         mainHandler.postDelayed({ launchYouTube(adjacent = true) }, 450L)
     }
