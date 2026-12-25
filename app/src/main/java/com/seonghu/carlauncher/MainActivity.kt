@@ -51,10 +51,13 @@ class MainActivity : AppCompatActivity() {
         cbWakeMusic.setOnCheckedChangeListener { _, checked ->
             prefs.edit().putBoolean("wake_music", checked).apply()
         }
+        if (cbBootAuto.isChecked) syncSleepService(true)
+
         cbBootAuto.setOnCheckedChangeListener { _, checked ->
             prefs.edit().putBoolean("boot_auto_run", checked).apply()
+            syncSleepService(checked)
             if (checked && !Settings.canDrawOverlays(this)) {
-                Toast.makeText(this, "부팅 자동실행을 위해 '다른 앱 위에 표시' 권한을 켜줘!", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "부팅·슬립 자동실행을 위해 '다른 앱 위에 표시' 권한을 켜줘!", Toast.LENGTH_LONG).show()
                 startActivity(
                     Intent(
                         Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -95,6 +98,23 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refreshStats()
+    }
+
+
+    private fun syncSleepService(enable: Boolean) {
+        val svc = Intent(this, SleepWatchService::class.java)
+        try {
+            if (enable) {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    startForegroundService(svc)
+                } else {
+                    startService(svc)
+                }
+            } else {
+                stopService(svc)
+            }
+        } catch (_: Exception) {
+        }
     }
 
     private fun refreshStats() {
