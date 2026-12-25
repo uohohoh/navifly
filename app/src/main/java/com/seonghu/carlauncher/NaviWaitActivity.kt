@@ -2,8 +2,6 @@ package com.seonghu.carlauncher
 
 import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -13,8 +11,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import java.net.HttpURLConnection
-import java.net.InetSocketAddress
-import java.net.Socket
 import java.net.URL
 import java.util.concurrent.Executors
 
@@ -69,7 +65,7 @@ class NaviWaitActivity : AppCompatActivity() {
                 mainHandler.post {
                     tvWaitSub.text = "인터넷 연결 대기 중... (${elapsed}s)"
                 }
-                if (elapsed >= 40) {
+                if (elapsed >= 45) {
                     mainHandler.post {
                         tvWaitTitle.text = "연결 대기 시간 초과"
                         tvWaitSub.text = "오프라인 상태로 내비를 실행합니다."
@@ -77,36 +73,23 @@ class NaviWaitActivity : AppCompatActivity() {
                     }
                     return@execute
                 }
-                Thread.sleep(600L)
+                Thread.sleep(700L)
             }
         }
     }
 
     private fun isInternetReachable(): Boolean {
-        try {
-            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            val active = cm.activeNetwork
-            val caps = if (active != null) cm.getNetworkCapabilities(active) else null
-            if (caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return true
-        } catch (_: Exception) {
-        }
-        try {
+        return try {
             val conn = (URL("https://connectivitycheck.gstatic.com/generate_204").openConnection() as HttpURLConnection).apply {
                 connectTimeout = 900
                 readTimeout = 900
                 useCaches = false
                 instanceFollowRedirects = false
+                requestMethod = "GET"
             }
             val code = conn.responseCode
             conn.disconnect()
-            if (code in 200..399) return true
-        } catch (_: Exception) {
-        }
-        return try {
-            Socket().use { sock ->
-                sock.connect(InetSocketAddress("1.1.1.1", 53), 700)
-                true
-            }
+            code == 204
         } catch (_: Exception) {
             false
         }
