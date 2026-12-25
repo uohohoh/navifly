@@ -2,6 +2,8 @@ package com.seonghu.carlauncher
 
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -48,14 +50,15 @@ class NaviWaitActivity : AppCompatActivity() {
     }
 
     private fun waitForInternet() {
+        val needWifi = prefs.getBoolean("require_wifi", true)
         ioPool.execute {
             while (!isFinishing && !isDestroyed && !launched) {
-                val ok = isInternetReachable()
+                val ok = isInternetReachable(needWifi)
                 val elapsed = (SystemClock.elapsedRealtime() - startMs) / 1000
                 if (ok) {
                     val extraSec = prefs.getInt("extra_delay_sec", 2)
                     mainHandler.post {
-                        tvWaitTitle.text = "인터넷 연결 확인됨!"
+                        tvWaitTitle.text = if (needWifi) "와이파이 연결 확인됨!" else "인터넷 연결 확인됨!"
                         tvWaitSub.text = if (extraSec > 0) "${extraSec}초 뒤 내비를 실행합니다..." else "내비를 실행합니다..."
                     }
                     if (extraSec > 0) Thread.sleep(extraSec * 1000L)
@@ -63,12 +66,16 @@ class NaviWaitActivity : AppCompatActivity() {
                     return@execute
                 }
                 mainHandler.post {
-                    tvWaitSub.text = "인터넷 연결 대기 중... (${elapsed}s)"
+                    tvWaitSub.text = if (needWifi) {
+                        "폰 핫스팟(Wi-Fi) 연결 대기 중... (${elapsed}s)"
+                    } else {
+                        "인터넷 연결 대기 중... (${elapsed}s)"
+                    }
                 }
                 if (elapsed >= 45) {
                     mainHandler.post {
                         tvWaitTitle.text = "연결 대기 시간 초과"
-                        tvWaitSub.text = "오프라인 상태로 내비를 실행합니다."
+                        tvWaitSub.text = "현재 상태로 내비를 실행합니다."
                         launchNow()
                     }
                     return@execute
@@ -78,7 +85,13 @@ class NaviWaitActivity : AppCompatActivity() {
         }
     }
 
-    private fun isInternetReachable(): Boolean {
+    private fun isInternetReachable(needWifi: Boolean): Boolean {
+        if (needWifi) {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val active = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(active) ?: return false
+            if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return false
+        }
         return try {
             val conn = (URL("https://connectivitycheck.gstatic.com/generate_204").openConnection() as HttpURLConnection).apply {
                 connectTimeout = 900
