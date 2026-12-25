@@ -1,5 +1,6 @@
 package com.seonghu.carlauncher
 
+import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
@@ -7,6 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -22,31 +24,42 @@ class MusicPlayActivity : AppCompatActivity() {
             "app.revanced.android.apps.youtube.music",
             "com.google.android.apps.youtube.music"
         )
-        var launchIntent: Intent? = null
         var targetPkg: String? = null
+        var launchIntent: Intent? = null
         for (p in pkgs) {
             val i = packageManager.getLaunchIntentForPackage(p)
             if (i != null) {
-                launchIntent = i
                 targetPkg = p
+                launchIntent = i
                 break
             }
         }
-        if (launchIntent == null || targetPkg == null) {
+        if (targetPkg == null || launchIntent == null) {
             Toast.makeText(this, "유튜브 뮤직 앱을 찾을 수 없어", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
-        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
-        startActivity(launchIntent)
+        // 1. Try official Android Auto / Assistant auto-play intent first
+        val playSearch = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).apply {
+            setPackage(targetPkg)
+            putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+            putExtra(SearchManager.QUERY, "")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        }
+        try {
+            startActivity(playSearch)
+        } catch (_: Exception) {
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            startActivity(launchIntent)
+        }
 
-        // Send targeted media PLAY key after YT Music initializes
-        handler.postDelayed({ sendPlayKey(targetPkg) }, 900L)
+        // 2. Fallback media play keys after YouTube Music initializes
+        handler.postDelayed({ sendPlayKey(targetPkg) }, 1200L)
         handler.postDelayed({
             sendPlayKey(targetPkg)
             finish()
-        }, 1800L)
+        }, 2200L)
     }
 
     private fun sendPlayKey(targetPkg: String) {
