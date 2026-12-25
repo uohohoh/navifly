@@ -12,7 +12,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CarLauncher">
 
-        <!-- 1. Main Helper & Performance Tool -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -23,11 +22,21 @@
             </intent-filter>
         </activity>
 
-        <!-- 2. Dedicated Auto-Launch Target for DUDU (Waits for internet then launches Navi) -->
         <activity
             android:name=".NaviWaitActivity"
             android:exported="true"
             android:label="네비 지연실행"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".MusicPlayActivity"
+            android:exported="true"
+            android:label="뮤직 바로재생"
             android:excludeFromRecents="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
