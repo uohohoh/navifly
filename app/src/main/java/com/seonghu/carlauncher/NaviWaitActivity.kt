@@ -1,5 +1,6 @@
 package com.seonghu.carlauncher
 
+import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -8,6 +9,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
@@ -108,13 +110,39 @@ class NaviWaitActivity : AppCompatActivity() {
         }
     }
 
+    private fun wakeYtMusicIfEnabled() {
+        if (!prefs.getBoolean("wake_music", true)) return
+        val pkgs = listOf(
+            "app.revanced.android.apps.youtube.music",
+            "com.google.android.apps.youtube.music"
+        )
+        for (p in pkgs) {
+            if (packageManager.getLaunchIntentForPackage(p) != null) {
+                val playSearch = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).apply {
+                    setPackage(p)
+                    putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+                    putExtra(SearchManager.QUERY, "")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                }
+                try {
+                    startActivity(playSearch)
+                } catch (_: Exception) {
+                }
+                return
+            }
+        }
+    }
+
     private fun launchNow() {
         if (launched) return
         launched = true
+        wakeYtMusicIfEnabled()
+
         val key = prefs.getString("default_navi", "navermap") ?: "navermap"
         val (pkgs, label) = when (key) {
             "tmap" -> listOf("com.skt.tmap.ku", "com.skt.tmap.ku.tmap") to "티맵"
             "kakaomap" -> listOf("net.daum.android.map") to "카카오맵"
+            "kakaonavi" -> listOf("com.locnall.KimGiSa") to "카카오내비"
             else -> listOf("com.nhn.android.nmap") to "네이버지도"
         }
         var intent: Intent? = null
@@ -128,7 +156,12 @@ class NaviWaitActivity : AppCompatActivity() {
             return
         }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivity(intent)
-        finish()
+        mainHandler.postDelayed({
+            try {
+                startActivity(intent)
+            } catch (_: Exception) {
+            }
+            finish()
+        }, if (prefs.getBoolean("wake_music", true)) 700L else 0L)
     }
 }

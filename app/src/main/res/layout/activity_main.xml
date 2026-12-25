@@ -6,7 +6,7 @@
     android:orientation="horizontal"
     android:padding="14dp">
 
-    <!-- LEFT: Performance & Memory Booster (50%) -->
+    <!-- LEFT: M300S Performance & Memory Booster (50%) -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
@@ -14,14 +14,14 @@
         android:layout_weight="1"
         android:background="@drawable/card_dark"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="18dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="M300S 성능 · 메모리 관리"
             android:textColor="#F9FAFB"
-            android:textSize="18sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <TextView
@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="RAM / 저장공간 확인 중..."
+            android:text="RAM 확인 중..."
             android:textColor="#93C5FD"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -46,8 +46,8 @@
         <TextView
             android:id="@+id/btnBoostRam"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="18dp"
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
             android:background="@drawable/pill_accent"
             android:clickable="true"
             android:focusable="true"
@@ -62,7 +62,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="안 쓰는 백그라운드 프로세스를 정리해 버벅임을 줄입니다."
+            android:text="유튜브·뮤직·네비·DUDU는 보호하고 나머지 정리"
             android:textColor="#6B7280"
             android:textSize="12sp" />
 
@@ -73,20 +73,20 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="42dp"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/btnDevSettings"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/pill_dark"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:text="개발자 옵션 열기"
+                android:text="개발자 옵션"
                 android:textColor="#E5E7EB"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -95,19 +95,34 @@
                 android:id="@+id/btnStorageSettings"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/pill_dark"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:text="저장공간 정리"
+                android:text="저장공간"
                 android:textColor="#E5E7EB"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnMusicTest"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/pill_dark"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="🎵 뮤직재생"
+                android:textColor="#FCA5A5"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- RIGHT: Navi Delay Auto-Launcher Config (50%) -->
+    <!-- RIGHT: Navi Delay + Boot + YT Music Wake Config (50%) -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
@@ -115,29 +130,21 @@
         android:layout_weight="1"
         android:background="@drawable/card_dark"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="18dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="네비 인터넷 대기 실행 설정"
+            android:text="네비 지연실행 · 자동화 설정"
             android:textColor="#F9FAFB"
-            android:textSize="18sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="DUDU 자동실행 앱에 '네비 지연실행' 아이콘을 지정해 두세요."
-            android:textColor="#9CA3AF"
-            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/tvSelectedNavi"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="8dp"
             android:text="실행할 내비: 네이버지도"
             android:textColor="#6EE7B7"
             android:textSize="14sp"
@@ -145,30 +152,30 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="38dp"
+            android:layout_marginTop="6dp"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/btnPickNaver"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:background="@drawable/pill_dark"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:text="네이버지도"
+                android:text="네이버"
                 android:textColor="#E5E7EB"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnPickTmap"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:background="@drawable/pill_dark"
                 android:clickable="true"
@@ -176,13 +183,14 @@
                 android:gravity="center"
                 android:text="티맵"
                 android:textColor="#E5E7EB"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/btnPickKakao"
+                android:id="@+id/btnPickKakaoMap"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:background="@drawable/pill_dark"
                 android:clickable="true"
@@ -190,7 +198,21 @@
                 android:gravity="center"
                 android:text="카카오맵"
                 android:textColor="#E5E7EB"
-                android:textSize="13sp"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnPickKakaoNavi"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/pill_dark"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="카카오내비"
+                android:textColor="#E5E7EB"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -198,15 +220,15 @@
             android:id="@+id/tvExtraDelay"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="인터넷 확인 후 추가 대기: 2초"
+            android:layout_marginTop="10dp"
+            android:text="연결 확인 후 추가 대기: 2초"
             android:textColor="#D1D5DB"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="38dp"
-            android:layout_marginTop="6dp"
+            android:layout_height="34dp"
+            android:layout_marginTop="4dp"
             android:orientation="horizontal">
 
             <TextView
@@ -221,7 +243,7 @@
                 android:gravity="center"
                 android:text="0초"
                 android:textColor="#E5E7EB"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/btnDelay2"
@@ -235,7 +257,7 @@
                 android:gravity="center"
                 android:text="2초"
                 android:textColor="#E5E7EB"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/btnDelay5"
@@ -248,8 +270,36 @@
                 android:gravity="center"
                 android:text="5초"
                 android:textColor="#E5E7EB"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/cbRequireWifi"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:buttonTint="#10B981"
+            android:text="폰 핫스팟(Wi-Fi) 연결까지 대기 (느린 유심 무시)"
+            android:textColor="#D1D5DB"
+            android:textSize="12sp" />
+
+        <CheckBox
+            android:id="@+id/cbWakeMusic"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:buttonTint="#F59E0B"
+            android:text="네비 뜰 때 유튜브 뮤직도 같이 깨워 재생"
+            android:textColor="#D1D5DB"
+            android:textSize="12sp" />
+
+        <CheckBox
+            android:id="@+id/cbBootAuto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:buttonTint="#3B82F6"
+            android:text="DUDU 설정 없이 부팅 시 자동 실행"
+            android:textColor="#D1D5DB"
+            android:textSize="12sp" />
 
         <View
             android:layout_width="1dp"
@@ -259,7 +309,7 @@
         <TextView
             android:id="@+id/btnTestWait"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="46dp"
             android:background="@drawable/pill_navi"
             android:clickable="true"
             android:focusable="true"

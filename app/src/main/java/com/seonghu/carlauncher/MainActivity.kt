@@ -3,11 +3,13 @@ package com.seonghu.carlauncher
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
 import android.provider.Settings
 import android.view.View
+import android.widget.CheckBox
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -20,6 +22,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvBoostResult: TextView
     private lateinit var tvSelectedNavi: TextView
     private lateinit var tvExtraDelay: TextView
+    private lateinit var cbRequireWifi: CheckBox
+    private lateinit var cbWakeMusic: CheckBox
+    private lateinit var cbBootAuto: CheckBox
 
     private val prefs by lazy { getSharedPreferences("m300s_helper_prefs", Context.MODE_PRIVATE) }
 
@@ -32,6 +37,32 @@ class MainActivity : AppCompatActivity() {
         tvBoostResult = findViewById(R.id.tvBoostResult)
         tvSelectedNavi = findViewById(R.id.tvSelectedNavi)
         tvExtraDelay = findViewById(R.id.tvExtraDelay)
+        cbRequireWifi = findViewById(R.id.cbRequireWifi)
+        cbWakeMusic = findViewById(R.id.cbWakeMusic)
+        cbBootAuto = findViewById(R.id.cbBootAuto)
+
+        cbRequireWifi.isChecked = prefs.getBoolean("require_wifi", true)
+        cbWakeMusic.isChecked = prefs.getBoolean("wake_music", true)
+        cbBootAuto.isChecked = prefs.getBoolean("boot_auto_run", false)
+
+        cbRequireWifi.setOnCheckedChangeListener { _, checked ->
+            prefs.edit().putBoolean("require_wifi", checked).apply()
+        }
+        cbWakeMusic.setOnCheckedChangeListener { _, checked ->
+            prefs.edit().putBoolean("wake_music", checked).apply()
+        }
+        cbBootAuto.setOnCheckedChangeListener { _, checked ->
+            prefs.edit().putBoolean("boot_auto_run", checked).apply()
+            if (checked && !Settings.canDrawOverlays(this)) {
+                Toast.makeText(this, "부팅 자동실행을 위해 '다른 앱 위에 표시' 권한을 켜줘!", Toast.LENGTH_LONG).show()
+                startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName")
+                    )
+                )
+            }
+        }
 
         findViewById<View>(R.id.btnBoostRam).setOnClickListener { boostRam() }
         findViewById<View>(R.id.btnDevSettings).setOnClickListener {
@@ -40,10 +71,14 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnStorageSettings).setOnClickListener {
             openSettings(Settings.ACTION_INTERNAL_STORAGE_SETTINGS, Settings.ACTION_SETTINGS)
         }
+        findViewById<View>(R.id.btnMusicTest).setOnClickListener {
+            startActivity(Intent(this, MusicPlayActivity::class.java))
+        }
 
         findViewById<View>(R.id.btnPickNaver).setOnClickListener { setNavi("navermap") }
         findViewById<View>(R.id.btnPickTmap).setOnClickListener { setNavi("tmap") }
-        findViewById<View>(R.id.btnPickKakao).setOnClickListener { setNavi("kakaomap") }
+        findViewById<View>(R.id.btnPickKakaoMap).setOnClickListener { setNavi("kakaomap") }
+        findViewById<View>(R.id.btnPickKakaoNavi).setOnClickListener { setNavi("kakaonavi") }
 
         findViewById<View>(R.id.btnDelay0).setOnClickListener { setDelay(0) }
         findViewById<View>(R.id.btnDelay2).setOnClickListener { setDelay(2) }
@@ -84,6 +119,7 @@ class MainActivity : AppCompatActivity() {
             "com.nhn.android.nmap",
             "com.skt.tmap.ku",
             "net.daum.android.map",
+            "com.locnall.KimGiSa",
             "com.google.android.youtube",
             "app.revanced.android.youtube",
             "com.google.android.apps.youtube.music",
@@ -92,7 +128,7 @@ class MainActivity : AppCompatActivity() {
         var killed = 0
         val apps = packageManager.getInstalledApplications(0)
         for (app in apps) {
-            if (app.packageName !in protected) {
+            if (app.packageName !in protected && !app.packageName.contains("dudu", ignoreCase = true)) {
                 try {
                     am.killBackgroundProcesses(app.packageName)
                     killed++
@@ -130,10 +166,11 @@ class MainActivity : AppCompatActivity() {
         val name = when (key) {
             "tmap" -> "티맵"
             "kakaomap" -> "카카오맵"
+            "kakaonavi" -> "카카오내비"
             else -> "네이버지도"
         }
         val sec = prefs.getInt("extra_delay_sec", 2)
         tvSelectedNavi.text = "실행할 내비: $name"
-        tvExtraDelay.text = "인터넷 확인 후 추가 대기: ${sec}초"
+        tvExtraDelay.text = "연결 확인 후 추가 대기: ${sec}초"
     }
 }
